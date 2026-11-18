@@ -43,7 +43,7 @@ describe('device keys', () => {
     const key = (await post('/api/v1/users/current/keys', { name: 'x' })).body.data.key;
     const r = await login(key, '203.0.113.9');
     expect(r.status).toBe(401);
-    expect(r.body.error).toContain('device key');
+    expect(r.body.error).toContain('device or backup key');
   });
 });
 
@@ -88,5 +88,31 @@ describe('dashboard sign-in', () => {
     expect(short.status).toBe(400);
     await json('/api/v1/users/current/password', { method: 'DELETE', headers: auth });
     expect((await json('/api/v1/auth/status')).body.data.password_set).toBe(false);
+  });
+});
+
+describe('backup keys', () => {
+  it('can download backups and nothing else', async () => {
+    const created = await post('/api/v1/users/current/keys', { name: 'GitHub backups', scope: 'backup' });
+    expect(created.body.data.scope).toBe('backup');
+    const h = basic(created.body.data.key);
+    expect((await json('/api/v1/users/current/backup', { headers: h })).status).toBe(200);
+    expect((await json('/api/v1/users/current/backup/days?from=2026-01-01&to=2026-01-31', { headers: h })).status).toBe(200);
+    expect((await json('/api/v1/users/current/backup/restore/done', { method: 'POST', headers: h })).status).toBe(403);
+    expect((await json('/api/v1/users/current/settings', { headers: h })).status).toBe(403);
+    expect((await json('/api/v1/users/current/stats/last_7_days', { headers: h })).status).toBe(401);
+    expect((await post('/api/v1/users/current/heartbeats.bulk', beats(1, { endAgo: 70000 }), h)).status).toBe(403);
+    const list = (await json('/api/v1/users/current/keys', { headers: auth })).body.data;
+    expect(list.find((k: any) => k.id === created.body.data.id).scope).toBe('backup');
+  });
+
+  it('explains which key backups need', async () => {
+    const device = (await post('/api/v1/users/current/keys', { name: 'laptop' })).body.data.key;
+    const r = await json('/api/v1/users/current/backup', { headers: basic(device) });
+    expect(r.status).toBe(403);
+    expect(r.body.error).toContain('Create a backup key');
+    const none = await json('/api/v1/users/current/backup', { headers: basic('11111111-1111-4111-8111-111111111111') });
+    expect(none.status).toBe(401);
+    expect(none.body.error).toContain('backup key');
   });
 });

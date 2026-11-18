@@ -14,7 +14,7 @@ import type { Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import type { Env } from './settings';
 
-export type Auth = 'owner' | 'device' | null;
+export type Auth = 'owner' | 'device' | 'backup' | null;
 
 export const SESSION_COOKIE = 'waqt_session';
 export const SESSION_DAYS = 30;
@@ -119,11 +119,13 @@ export async function resolveAuth(c: Context, env: Env, masterKey: string | null
   }
 
   for (const k of keys.slice(0, 3)) {
-    const row = await env.DB.prepare('SELECT id, last_used FROM api_keys WHERE hash = ?1 AND revoked_at = 0').bind(await sha256(k)).first<{ id: number; last_used: number }>();
+    const row = await env.DB.prepare('SELECT id, last_used, scope FROM api_keys WHERE hash = ?1 AND revoked_at = 0')
+      .bind(await sha256(k))
+      .first<{ id: number; last_used: number; scope: string }>();
     if (row) {
       const now = Math.floor(Date.now() / 1000);
       if (now - row.last_used > 3600) await env.DB.prepare('UPDATE api_keys SET last_used = ?2 WHERE id = ?1').bind(row.id, now).run();
-      return 'device';
+      return row.scope === 'backup' ? 'backup' : 'device';
     }
   }
   return null;

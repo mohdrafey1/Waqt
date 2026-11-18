@@ -10,7 +10,7 @@
 // POST /users/current/backup/restore/done    protect restored days, clear caches
 
 import { Hono } from 'hono';
-import { type AppEnv, requireAuth } from '../http';
+import { type AppEnv, requireAuth, requireBackupRead } from '../http';
 import { DEFAULTS, saveSettings, tzOf } from '../settings';
 import { clearCache } from '../stats';
 import { addDays, dayOf, dayStart, isDay, todayIn } from '../time';
@@ -51,9 +51,8 @@ const NOT_BACKED_UP = new Set([
 ]);
 
 export const backup = new Hono<AppEnv>();
-backup.use('*', requireAuth);
 
-backup.get('/', async (c) => {
+backup.get('/', requireBackupRead, async (c) => {
   const s = c.get('settings');
   // MIN and MAX of the first key column are index lookups: two rows read, however big the table.
   const [first_, last_, rows] = await c.env.DB.batch([
@@ -80,7 +79,7 @@ backup.get('/', async (c) => {
   });
 });
 
-backup.get('/days', async (c) => {
+backup.get('/days', requireBackupRead, async (c) => {
   const from = c.req.query('from') || '';
   const to = c.req.query('to') || '';
   if (!isDay(from) || !isDay(to) || from > to) return c.json({ error: 'from and to must be YYYY-MM-DD, from first' }, 400);
@@ -112,7 +111,7 @@ function clean(col: Col, v: unknown): string | number | null {
   return col.kind === 'int' ? Math.trunc(num) : num;
 }
 
-backup.post('/restore', async (c) => {
+backup.post('/restore', requireAuth, async (c) => {
   let body: { tables?: Record<string, { columns?: unknown; rows?: unknown }> };
   try {
     body = await c.req.json();
@@ -171,7 +170,7 @@ backup.post('/restore', async (c) => {
   return c.json({ data: { restored: prepared.reduce((a, p) => a + p.rows.length, 0), days: days.size, skipped } });
 });
 
-backup.post('/restore/settings', async (c) => {
+backup.post('/restore/settings', requireAuth, async (c) => {
   const s = c.get('settings');
   let body: { settings?: Record<string, unknown> };
   try {
@@ -198,7 +197,7 @@ backup.post('/restore/settings', async (c) => {
 
 // Restored days have no raw heartbeats here, so they must never be rebuilt from raw
 // (that would wipe them). Raw data in this database starts at its first heartbeat.
-backup.post('/restore/done', async (c) => {
+backup.post('/restore/done', requireAuth, async (c) => {
   const s = c.get('settings');
   const tz = tzOf(s);
   const first = await c.env.DB.prepare('SELECT MIN(time) AS t FROM heartbeats').first<{ t: number | null }>();

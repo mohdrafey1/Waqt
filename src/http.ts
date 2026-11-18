@@ -55,14 +55,25 @@ export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   }
   const a = await authOf(c);
   if (a === 'device') return c.json({ error: 'This key can only send activity. Sign in to the dashboard or use the main key.' }, 403);
+  if (a === 'backup') return c.json({ error: 'This key can only download backups.' }, 403);
   if (a !== 'owner') return c.json({ error: 'Unauthorized' }, 401);
   await next();
+};
+
+/** Downloading backups: the owner, or a backup key (for the weekly GitHub Action). */
+export const requireBackupRead: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const a = await authOf(c);
+  if (a === 'owner' || a === 'backup') return next();
+  if (a === 'device') return c.json({ error: 'This is a device key, which can only send activity. Create a backup key in Setup → Backups.' }, 403);
+  return c.json({ error: 'Unauthorized: use a backup key (Setup → Backups) or the main API_KEY.' }, 401);
 };
 
 /** The WakaTime-compatible endpoints editors use: any valid key or a session. */
 export const requireDevice: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (!configuredKey(c.env)) return c.json({ error: 'API_KEY secret is missing or is not a lowercase UUID v4.' }, 500);
-  if (!(await authOf(c))) return c.json({ error: 'Unauthorized' }, 401);
+  const a = await authOf(c);
+  if (a === 'backup') return c.json({ error: 'This key can only download backups.' }, 403);
+  if (!a) return c.json({ error: 'Unauthorized' }, 401);
   await next();
 };
 
@@ -75,7 +86,10 @@ export function cors(c: C) {
 /** "current" needs the key and gets everything; any other username gets the public view. */
 export async function viewFor(c: C): Promise<View | 'denied' | 'unauthorized'> {
   const user = c.req.param('user');
-  if (user === 'current') return (await authOf(c)) ? 'private' : 'unauthorized';
+  if (user === 'current') {
+    const a = await authOf(c);
+    return a === 'owner' || a === 'device' ? 'private' : 'unauthorized';
+  }
   return c.get('settings').public_enabled ? 'public' : 'denied';
 }
 

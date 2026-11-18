@@ -67,7 +67,7 @@ auth.post('/login', async (c) => {
   await recordLoginFailure(c.env, ip);
   if (isKeyShaped(asKey)) {
     const device = await c.env.DB.prepare('SELECT 1 AS x FROM api_keys WHERE hash = ?1 AND revoked_at = 0').bind(await sha256(asKey)).first();
-    if (device) return c.json({ error: 'That is a device key, which can only send activity. Use your password or the main key.' }, 401);
+    if (device) return c.json({ error: "That is a device or backup key, which can't open the dashboard. Use your password or the main key." }, 401);
   }
   return c.json({ error: stored?.value ? 'Wrong password or key.' : 'That key does not match this Waqt.' }, 401);
 });
@@ -85,25 +85,26 @@ export const account = new Hono<AppEnv>();
 
 account.get('/keys', requireAuth, async (c) => {
   const { results } = await c.env.DB.prepare(
-    'SELECT id, name, hint, created_at, last_used, revoked_at FROM api_keys ORDER BY revoked_at != 0, created_at DESC LIMIT 200',
+    'SELECT id, name, scope, hint, created_at, last_used, revoked_at FROM api_keys ORDER BY revoked_at != 0, created_at DESC LIMIT 200',
   ).all();
   return c.json({ data: results });
 });
 
 account.post('/keys', requireAuth, async (c) => {
-  let body: { name?: unknown } = {};
+  let body: { name?: unknown; scope?: unknown } = {};
   try {
     body = await c.req.json();
   } catch {}
-  const name = (typeof body.name === 'string' ? body.name.trim() : '').slice(0, 60) || 'Device';
+  const scope = body.scope === 'backup' ? 'backup' : 'device';
+  const name = (typeof body.name === 'string' ? body.name.trim() : '').slice(0, 60) || (scope === 'backup' ? 'Backups' : 'Device');
   const active = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM api_keys WHERE revoked_at = 0').first<{ n: number }>();
   if ((active?.n || 0) >= 50) return c.json({ error: 'At most 50 active keys. Revoke one first.' }, 400);
   const key = newDeviceKey();
   const now = Math.floor(Date.now() / 1000);
-  const r = await c.env.DB.prepare('INSERT INTO api_keys (name, hash, hint, created_at) VALUES (?1, ?2, ?3, ?4) RETURNING id')
-    .bind(name, await sha256(key), key.slice(-4), now)
+  const r = await c.env.DB.prepare('INSERT INTO api_keys (name, hash, hint, created_at, scope) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id')
+    .bind(name, await sha256(key), key.slice(-4), now, scope)
     .first<{ id: number }>();
-  return c.json({ data: { id: r?.id, name, key, hint: key.slice(-4), created_at: now } }, 201);
+  return c.json({ data: { id: r?.id, name, scope, key, hint: key.slice(-4), created_at: now } }, 201);
 });
 
 account.delete('/keys/:id', requireAuth, async (c) => {

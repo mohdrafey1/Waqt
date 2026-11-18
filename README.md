@@ -73,7 +73,7 @@ Every push to your copy of the repo redeploys automatically.
 3. *Optional,* **your own domain:** Cloudflare → your Worker → Settings → Domains & Routes → Add → Custom domain (e.g. `waqt.example.com`).
 4. *Optional,* **keep WakaTime and import your history:** add two **Secrets** to the Worker (see below): `WAKATIME_API_KEY` from [wakatime.com/api-key](https://wakatime.com/api-key) to keep sending activity to WakaTime, and `WAKATIME_OAUTH_TOKEN` from [wakatime.com/oauth](https://wakatime.com/oauth) to import. Then Setup → **Test the WakaTime key** and **Import from WakaTime**.
 5. *Optional,* **GitHub side of your copy** (Settings → Secrets and variables → Actions on GitHub, *not* in Cloudflare):
-   - weekly backups: secret `WAQT_API_KEY` (your main key) and variable `WAQT_URL` (your Waqt address);
+   - weekly backups: secret `WAQT_API_KEY` (a backup key from Setup → Backups → **Create a backup key**) and variable `WAQT_URL` (your Waqt address);
    - updates: allow Actions to open pull requests (Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests"), or set the variable `WAQT_UPDATE_MODE` to `direct`.
 
 > **Common mix-ups:** Cloudflare variables are for the Worker (`API_KEY`, `WAKATIME_API_KEY`, `WAKATIME_OAUTH_TOKEN`); GitHub variables are for the workflows (`WAQT_URL`, `WAQT_UPDATE_MODE`, backups). Add keys in Cloudflare as **Secret**, not Text. WakaTime has two different credentials: the **API key** ([wakatime.com/api-key](https://wakatime.com/api-key)) only works for sending activity, the way plugins do, and the **personal OAuth token** ([wakatime.com/oauth](https://wakatime.com/oauth)) is needed to read your history.
@@ -93,6 +93,7 @@ The dashboard's **Setup** tab shows this snippet with your real URL filled in. C
 
 ### Keys and signing in
 
+- **Backup keys** (Setup → Backups) can only download backups, which is all the weekly backup workflow needs.
 - **Device keys** can send heartbeats and read your stats, which is all an editor needs. They can't open the dashboard or change settings, backups or other keys. Create one per computer in **Setup**; revoke it any time in **Settings → Sign-in and device keys**. Waqt stores only a SHA-256 fingerprint, so a copy of the database doesn't reveal them.
 - **The dashboard** signs in with your password (or the main key) and keeps you signed in for 30 days with an HttpOnly, Secure, SameSite=Strict cookie. Password guesses are rate limited, and Settings lists signed-in browsers with a button to sign out the others.
 - **The main key** (`API_KEY` secret) always works for everything. Keep it for emergencies and automation such as backups.
@@ -219,7 +220,7 @@ Options: `range` (`last_7_days`, `last_30_days`, `last_year`, `all_time`), `them
 A backup holds every daily total (everything the dashboard, cards and API show) and your settings, as a small `.json.gz` file. Secrets such as webhooks and your password are left out, and so are raw heartbeats.
 
 - **By hand:** Setup → Backups → **Download a backup** or **Restore a backup**. Restoring replaces the same days and keeps the rest, so you can also use it to move to a new Cloudflare account.
-- **Every week, automatically:** in your **private** GitHub copy, add the secret `WAQT_API_KEY` (your main key) and the variable `WAQT_URL` (your Waqt address) under Settings → Secrets and variables → Actions. The *Back up Waqt* workflow then saves a backup as a release every Sunday and keeps the last 12 (`WAQT_BACKUP_KEEP` changes that). It refuses to run in a public repository unless you set `WAQT_BACKUP_PUBLIC` to `true`.
+- **Every week, automatically:** in your **private** GitHub copy, add the secret `WAQT_API_KEY` (a **backup key**: Setup → Backups → **Create a backup key**; it can only download backups) and the variable `WAQT_URL` (your Waqt address) under Settings → Secrets and variables → Actions. The *Back up Waqt* workflow then saves a backup as a release every Sunday and keeps the last 12 (`WAQT_BACKUP_KEEP` changes that). It refuses to run in a public repository unless you set `WAQT_BACKUP_PUBLIC` to `true`.
 - **From a terminal:** `WAQT_URL=… WAQT_API_KEY=… node scripts/backup.mjs backup` (or `restore waqt-backup-2026-11-15.json.gz`).
 
 ## Staying up to date
@@ -317,7 +318,7 @@ npm run dev                      # http://localhost:8787
 Point a local `~/.wakatime.cfg` at `http://localhost:8787/api/v1` to test with a real editor.
 
 ```bash
-npm test          # 79 tests in the Workers runtime (Vitest + @cloudflare/vitest-plugin)
+npm test          # 81 tests in the Workers runtime (Vitest + @cloudflare/vitest-plugin)
 npm run typecheck
 ```
 

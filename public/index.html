@@ -375,10 +375,12 @@
         <div class="panel section" id="backup-panel">
           <div class="panel-head"><h2>Backups</h2><span class="muted" id="backup-summary"></span></div>
           <p class="muted" style="margin-top:0">A backup holds your full history (the daily totals behind every chart, card and API answer) and your settings. Secrets such as report webhooks are left out, and so are raw heartbeats.</p>
-          <p class="muted"><b>Automatic weekly backups:</b> in your <b>private</b> GitHub copy of Waqt, add the secret <code>WAQT_API_KEY</code> (your key) and the variable <code>WAQT_URL</code> (<span id="backup-url"></span>) under Settings → Secrets and variables → Actions. Every Sunday the <i>Back up Waqt</i> workflow saves one as a release, keeping the last 12.</p>
+          <p class="muted"><b>Automatic weekly backups:</b> in your <b>private</b> GitHub copy of Waqt, go to Settings → Secrets and variables → Actions and add the secret <code>WAQT_API_KEY</code> (a backup key: create one below) and the variable <code>WAQT_URL</code> (<span id="backup-url"></span>). Every Sunday the <i>Back up Waqt</i> workflow saves one as a release, keeping the last 12. A backup key can only download backups.</p>
+          <div id="backup-key" class="code hidden" style="margin-bottom:12px"></div>
           <div class="row">
             <button class="btn primary" id="backup-download" type="button">Download a backup</button>
             <label class="btn" style="cursor:pointer">Restore a backup<input type="file" id="backup-file" accept=".gz,.json,application/json,application/gzip" hidden></label>
+            <button class="btn" id="backup-key-new" type="button">Create a backup key</button>
           </div>
           <div id="backup-progress" class="hidden" style="margin-top:16px">
             <div class="track" style="height:8px;background:var(--panel-2);border-radius:5px;overflow:hidden"><div id="backup-bar" style="height:100%;width:0;background:var(--accent);transition:width .3s"></div></div>
@@ -444,8 +446,8 @@
           </div>
           <div class="row"><button class="btn primary" id="pw-save" type="button">Set password</button><button class="btn hidden" id="pw-remove" type="button">Remove password</button><span class="err" id="pw-err"></span></div>
 
-          <h3 class="form-h">Device keys</h3>
-          <p class="hint" style="margin:-6px 0 12px">Keys for your editors. They can send activity and read stats, but can't open this dashboard or change anything. Create one from Setup.</p>
+          <h3 class="form-h">Device and backup keys</h3>
+          <p class="hint" style="margin:-6px 0 12px">Device keys are for your editors: they send activity and read stats. Backup keys only download backups, for the weekly GitHub Action. Neither can open this dashboard or change anything. Create them in Setup.</p>
           <div style="overflow-x:auto"><table class="table" id="keys-table"><thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody></tbody></table></div>
 
           <h3 class="form-h">Signed-in browsers</h3>

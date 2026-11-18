@@ -4,6 +4,14 @@ Every Waqt release, newest first. Deployed copies pick these up through the
 **Update Waqt** workflow (Actions → Update Waqt → Run workflow), and the
 dashboard tells you when a new version is out.
 
+## 1.3.0 · 2026-11-18
+
+### New
+- **Backup keys.** Setup → Backups → **Create a backup key** makes a key that can only download backups. Use it as the `WAQT_API_KEY` secret for the weekly *Back up Waqt* workflow, instead of your main key. When a backup is refused, the error now says which key to use.
+
+### Improved
+- GitHub workflows use `actions/checkout@v7` and `actions/setup-node@v7`, which run on Node 24 (no more Node 20 deprecation warnings).
+
 ## 1.2.1 · 2026-11-11
 
 ### Fixed

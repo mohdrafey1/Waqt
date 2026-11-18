@@ -13,6 +13,7 @@ import m0004 from '../migrations/0004_user_agents.sql';
 import m0005 from '../migrations/0005_usage.sql';
 import m0006 from '../migrations/0006_files.sql';
 import m0007 from '../migrations/0007_auth.sql';
+import m0008 from '../migrations/0008_key_scopes.sql';
 
 const MIGRATIONS: [string, string][] = [
   ['0001_init.sql', m0001],
@@ -22,6 +23,7 @@ const MIGRATIONS: [string, string][] = [
   ['0005_usage.sql', m0005],
   ['0006_files.sql', m0006],
   ['0007_auth.sql', m0007],
+  ['0008_key_scopes.sql', m0008],
 ];
 
 let checked = false;

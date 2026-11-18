@@ -1,7 +1,8 @@
 # Weekly backup of your Waqt data, saved as a release in this (private) repository.
 #
 # Turn it on in Settings → Secrets and variables → Actions:
-#   - Secrets   → WAQT_API_KEY = your Waqt key
+#   - Secrets   → WAQT_API_KEY = a backup key (dashboard: Setup → Backups →
+#                                 Create a backup key) or your main API_KEY
 #   - Variables → WAQT_URL     = your Waqt address, e.g. https://waqt.example.com
 # Optional variables:
 #   - WAQT_BACKUP_KEEP   how many backups to keep (default 12)
@@ -49,10 +50,10 @@ jobs:
           fi
           echo "run=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.check.outputs.run == 'true'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.check.outputs.run == 'true'
         with:
           node-version: 22

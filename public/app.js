@@ -910,6 +910,18 @@ async function readBackupFile(file) {
   }
   return JSON.parse(await file.text());
 }
+$('#backup-key-new').onclick = async () => {
+  try {
+    const { data } = await api('/users/current/keys', { method: 'POST', body: JSON.stringify({ name: 'GitHub backups', scope: 'backup' }) });
+    const box = $('#backup-key');
+    box.classList.remove('hidden');
+    box.innerHTML = `WAQT_API_KEY = ${esc(data.key)}<button class="btn small copy" type="button">Copy</button>`;
+    box.querySelector('.copy').onclick = () => copy(data.key);
+    toast('Backup key created: copy it now, it is shown only once');
+  } catch (e) {
+    toast(e.message);
+  }
+};
 $('#backup-download').onclick = async () => {
   $('#backup-download').disabled = true;
   try {
@@ -979,7 +991,7 @@ async function renderSecurity() {
     $('#keys-table tbody').innerHTML = keys.length
       ? keys
           .map(
-            (k) => `<tr class="${k.revoked_at ? 'faint' : ''}"><td>${esc(k.name)}</td><td><code>••••${esc(k.hint)}</code></td><td>${when(k.created_at)}</td><td>${k.revoked_at ? 'revoked ' + when(k.revoked_at) : when(k.last_used)}</td>
+            (k) => `<tr class="${k.revoked_at ? 'faint' : ''}"><td>${esc(k.name)}${k.scope === 'backup' ? ' <span class="faint">· backups only</span>' : ''}</td><td><code>••••${esc(k.hint)}</code></td><td>${when(k.created_at)}</td><td>${k.revoked_at ? 'revoked ' + when(k.revoked_at) : when(k.last_used)}</td>
               <td style="text-align:right">${k.revoked_at ? '' : `<button class="btn small key-revoke" data-id="${k.id}" data-name="${esc(k.name)}" type="button">Revoke</button>`}</td></tr>`,
           )
           .join('')
