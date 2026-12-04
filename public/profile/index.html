@@ -6,24 +6,47 @@
   <title>Coding activity · Waqt</title>
   <meta name="description" content="Coding time, languages and editors, tracked with Waqt.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap">
   <link rel="stylesheet" href="/style.css">
   <style>
-    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 34px; }
-    .hero h1 { font-size: 26px; }
-    .hero p { margin: 4px 0 0; }
-    footer { text-align: center; color: var(--faint); font-size: 12.5px; margin-top: 30px; }
+    .hero {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+      margin-top: 24px; padding: 64px 32px 28px; border-radius: var(--radius); overflow: hidden;
+    }
+    .hero h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1; max-width: 16ch; }
+    .hero h1 b { font-weight: 700; }
+    .hero p { margin: 12px 0 0; font: 12.5px/1.5 var(--mono); letter-spacing: .08em; }
+    .hero .eyebrow { color: #ffb4a9; margin-bottom: 14px; }
+    .hero .seg { background: rgba(14, 6, 6, .55); border-color: rgba(255, 180, 169, .18); }
+    .hero .seg button { color: rgba(244, 239, 236, .7); }
+    .hero .seg button:hover { color: #fff; }
+    .hero .seg button.active { background: #f4efec; color: #1a0b0a; }
+    .grid.tiles > .tile:first-child { background: var(--panel); color: var(--text); box-shadow: none; }
+    .grid.tiles > .tile:first-child .label { color: var(--muted); }
+    .grid.tiles > .tile:first-child .note { color: var(--faint); }
+    footer.plain { text-align: center; color: var(--faint); font: 11.5px/1.6 var(--mono); letter-spacing: .06em; margin-top: 30px; }
     footer a { color: var(--muted); }
     body.embed { background: transparent; }
     body.embed .wrap { padding: 0; max-width: none; }
-    body.embed .hero { padding-top: 0; }
-    body.embed .hero h1 { font-size: 18px; }
+    body.embed .hero { background: none; color: var(--text); padding: 0; margin-top: 0; border-radius: 0; }
+    body.embed .hero .eyebrow { display: none; }
+    body.embed .hero h1 { font-size: 20px; font-weight: 500; letter-spacing: -.01em; max-width: none; }
+    body.embed .hero .muted { color: var(--muted) !important; }
+    body.embed .hero .seg { background: var(--panel-2); border-color: var(--border); }
+    body.embed .hero .seg button { color: var(--muted); }
+    body.embed .hero .seg button.active { background: var(--crimson); color: #fff; }
     body.embed .grid.tiles { margin-top: 14px; }
+    body.embed .signoff { display: none; }
+    body:not(.embed) footer.plain { display: none; }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <div class="hero">
+    <div class="hero wall">
       <div>
+        <div class="eyebrow">Tracked with Waqt</div>
         <h1 id="name">Coding activity</h1>
         <p class="muted" id="sub">&nbsp;</p>
       </div>
@@ -51,7 +74,11 @@
         <div class="panel" data-s="projects"><div class="panel-head"><h2>Projects</h2></div><div id="projects"></div></div>
       </div>
     </div>
-    <footer>Tracked with <a href="https://github.com/mohdrafey1/waqt" target="_blank" rel="noopener">Waqt</a>, a free, open-source coding time tracker.</footer>
+    <footer class="signoff">
+      <div class="word">waqt</div>
+      <div class="meta">Tracked with <a href="https://github.com/mohdrafey1/waqt" target="_blank" rel="noopener">Waqt</a><br>free, open-source coding time</div>
+    </footer>
+    <footer class="plain">Tracked with <a href="https://github.com/mohdrafey1/waqt" target="_blank" rel="noopener">Waqt</a>, a free, open-source coding time tracker.</footer>
   </main>
   <script type="module" src="/profile/profile.js"></script>
 </body>

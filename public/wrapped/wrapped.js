@@ -9,12 +9,8 @@ const q = new URLSearchParams(location.search);
 const thisYear = new Date().getFullYear();
 const year = Math.min(thisYear, Math.max(2000, Number(q.get('year')) || thisYear));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const GLOWS = [
-  ['rgba(139,92,246,.30)', 'rgba(6,182,212,.16)'],
-  ['rgba(236,72,153,.24)', 'rgba(139,92,246,.20)'],
-  ['rgba(16,185,129,.22)', 'rgba(59,130,246,.18)'],
-  ['rgba(245,158,11,.22)', 'rgba(239,68,68,.16)'],
-];
+// Where the light falls on the tile wall, per slide.
+const GLOWS = ['78% 0%', '12% 8%', '88% 96%', '18% 100%', '50% 0%'];
 
 $('#brand').innerHTML = `${LOGO}<span>Waqt Wrapped · ${year}</span>`;
 document.title = `Waqt Wrapped ${year}`;
@@ -200,8 +196,9 @@ function show(i) {
   $('#prev').disabled = at === 0;
   $('#next').disabled = at === slides.length - 1;
   $('#next').textContent = at === 0 ? 'Start →' : 'Next →';
-  const [g1, g2] = GLOWS[at % GLOWS.length];
-  $('#glow').style.background = `radial-gradient(circle at 20% 15%, ${g1}, transparent 45%), radial-gradient(circle at 85% 80%, ${g2}, transparent 45%)`;
+  const [gx, gy] = GLOWS[at % GLOWS.length].split(' ');
+  $('#glow').style.setProperty('--gx', gx);
+  $('#glow').style.setProperty('--gy', gy);
   history.replaceState(null, '', `?year=${year}${at ? `#${at + 1}` : ''}`);
 }
 

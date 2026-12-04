@@ -6,8 +6,10 @@ import { usd } from './readme';
 import { DayTotal, Stats, streaks } from './stats';
 import { addDays, durationShort, durationText, weekday } from './time';
 
-const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif`;
-const DEFAULT_ACCENT = '#8b5cf6';
+const FONT = `'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif`;
+const MONO = `'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace`;
+// Crimson, as on the dashboard.
+const DEFAULT_ACCENT = '#e5484d';
 
 interface Palette {
   bg: string;
@@ -16,23 +18,26 @@ interface Palette {
   text: string;
   muted: string;
   track: string;
+  you: string;
 }
 
 const LIGHT: Palette = {
-  bg: '#ffffff',
-  border: '#d1d9e0',
-  title: '#1f2328',
-  text: '#3d444d',
-  muted: '#6e7781',
-  track: '#eff2f5',
+  bg: '#fffcfa',
+  border: '#e6dbd6',
+  title: '#1a0b0a',
+  text: '#3d302d',
+  muted: '#6f605c',
+  track: '#f1e9e5',
+  you: '#e9a196',
 };
 const DARK: Palette = {
-  bg: '#0d1117',
-  border: '#3d444d',
-  title: '#f0f6fc',
-  text: '#c9d1d9',
-  muted: '#9198a1',
-  track: '#21262d',
+  bg: '#0e0c0c',
+  border: '#262020',
+  title: '#f4efec',
+  text: '#cfc6c3',
+  muted: '#a39b98',
+  track: '#1c1717',
+  you: '#ffb4a9',
 };
 
 export interface CardOptions {
@@ -69,7 +74,7 @@ function vars(p: Palette, accent: string, transparent: boolean): string {
   const l = levels(p, accent);
   return (
     `--bg:${transparent ? 'transparent' : p.bg};--bd:${transparent ? 'transparent' : p.border};` +
-    `--ti:${p.title};--tx:${p.text};--mu:${p.muted};--tr:${p.track};--ac:${accent};` +
+    `--ti:${p.title};--tx:${p.text};--mu:${p.muted};--tr:${p.track};--ac:${accent};--yo:${p.you};` +
     l.map((c, i) => `--l${i}:${c};`).join('')
   );
 }
@@ -88,9 +93,9 @@ function style(o: CardOptions): string {
     `.sub{font-size:12px;fill:var(--mu)}` +
     `.nm{font-size:13px;fill:var(--tx)}` +
     `.val{font-size:12px;fill:var(--mu)}` +
-    `.lbl{font-size:11px;fill:var(--mu);letter-spacing:.04em}` +
-    `.big{font-size:19px;font-weight:600;fill:var(--ti)}` +
-    `.sm{font-size:10px;fill:var(--mu)}` +
+    `.lbl{font-family:${MONO};font-size:10px;font-weight:500;fill:var(--mu);letter-spacing:.12em}` +
+    `.big{font-size:20px;font-weight:400;fill:var(--ti);letter-spacing:-.02em}` +
+    `.sm{font-family:${MONO};font-size:9.5px;fill:var(--mu)}` +
     `.tr{fill:var(--tr)}` +
     `.l0{fill:var(--l0)}.l1{fill:var(--l1)}.l2{fill:var(--l2)}.l3{fill:var(--l3)}.l4{fill:var(--l4)}`;
   return `<style>${css}</style>`;
@@ -138,7 +143,7 @@ export function topCard(
   } else if (opts.layout === 'compact') {
     const barW = w - pad * 2;
     let x = pad;
-    body += `<clipPath id="c"><rect x="${pad}" y="70" width="${barW}" height="10" rx="5"/></clipPath><g clip-path="url(#c)"><rect x="${pad}" y="70" width="${barW}" height="10" class="tr"/>`;
+    body += `<clipPath id="c"><rect x="${pad}" y="70" width="${barW}" height="10" rx="2"/></clipPath><g clip-path="url(#c)"><rect x="${pad}" y="70" width="${barW}" height="10" class="tr"/>`;
     items.forEach((it, i) => {
       const segW = sum ? (it.total_seconds / sum) * barW : 0;
       body += `<rect x="${x.toFixed(2)}" y="70" width="${segW.toFixed(2)}" height="10" fill="${colorFor(dim, it.name, i)}"/>`;
@@ -151,7 +156,7 @@ export function topCard(
       const cy = 106 + Math.floor(i / 2) * 24;
       const pct = sum ? Math.round((it.total_seconds / sum) * 100) : 0;
       body +=
-        `<g><circle cx="${cx + 5}" cy="${cy - 4}" r="5" fill="${colorFor(dim, it.name, i)}"/>` +
+        `<g><rect x="${cx + 1}" y="${cy - 8}" width="8" height="8" rx="1.5" fill="${colorFor(dim, it.name, i)}"/>` +
         `<text x="${cx + 16}" y="${cy}" class="nm">${esc(clip(it.name, 16))} <tspan class="val">${pct}%</tspan></text></g>`;
     });
     h = 106 + Math.ceil(items.length / 2) * 24 + 6;
@@ -163,11 +168,11 @@ export function topCard(
       const color = colorFor(dim, it.name, i);
       body +=
         `<g>` +
-        `<circle cx="${pad + 5}" cy="${y - 4}" r="5" fill="${color}"/>` +
+        `<rect x="${pad + 1}" y="${y - 8}" width="8" height="8" rx="1.5" fill="${color}"/>` +
         `<text x="${pad + 16}" y="${y}" class="nm">${esc(clip(it.name, 28))}</text>` +
         `<text x="${w - pad}" y="${y}" class="val" text-anchor="end">${durationShort(it.total_seconds)} · ${Math.round(pct * 100)}%</text>` +
-        `<rect x="${pad}" y="${y + 8}" width="${barW}" height="6" rx="3" class="tr"/>` +
-        `<rect x="${pad}" y="${y + 8}" width="${Math.max(pct * barW, 6).toFixed(2)}" height="6" rx="3" fill="${color}"/></g>`;
+        `<rect x="${pad}" y="${y + 8}" width="${barW}" height="5" rx="1" class="tr"/>` +
+        `<rect x="${pad}" y="${y + 8}" width="${Math.max(pct * barW, 6).toFixed(2)}" height="5" rx="1" fill="${color}"/></g>`;
     });
     h = 86 + items.length * 38 + 2;
   }
@@ -192,7 +197,7 @@ export function statsCard(stats: Stats, streak: { current: number; longest: numb
   let body =
     `<text x="${pad}" y="34" class="ti">${esc(title)}</text>` +
     `<text x="${w - pad}" y="34" class="sub" text-anchor="end">${esc(stats.human_readable_range)}</text>` +
-    `<rect x="${pad}" y="46" width="28" height="3" rx="1.5" fill="var(--ac)"/>`;
+    `<rect x="${pad}" y="46" width="28" height="3" fill="var(--ac)"/>`;
   tiles.forEach(([label, value, note], i) => {
     const x = pad + (i % 2) * colW;
     const y = 80 + Math.floor(i / 2) * 62;
@@ -326,7 +331,7 @@ export function aiCard(stats: Stats, o: CardOptions): string {
   let body =
     `<text x="${pad}" y="34" class="ti">${esc(title)}</text>` +
     `<text x="${w - pad}" y="34" class="sub" text-anchor="end">${esc(stats.human_readable_range)}</text>` +
-    `<rect x="${pad}" y="46" width="28" height="3" rx="1.5" fill="var(--ac)"/>`;
+    `<rect x="${pad}" y="46" width="28" height="3" fill="var(--ac)"/>`;
   tiles.forEach(([label, value, note], i) => {
     const x = pad + (i % 2) * colW;
     const y = 80 + Math.floor(i / 2) * 62;
@@ -341,7 +346,7 @@ export function aiCard(stats: Stats, o: CardOptions): string {
     const aiW = (a.ai_lines / lines) * barW;
     body +=
       `<clipPath id="ai"><rect x="${pad}" y="${y}" width="${barW}" height="8" rx="4"/></clipPath><g clip-path="url(#ai)">` +
-      `<rect x="${pad}" y="${y}" width="${barW}" height="8" fill="#22c55e"/><rect x="${pad}" y="${y}" width="${aiW.toFixed(2)}" height="8" fill="var(--ac)"/></g>`;
+      `<rect x="${pad}" y="${y}" width="${barW}" height="8" fill="var(--yo)"/><rect x="${pad}" y="${y}" width="${aiW.toFixed(2)}" height="8" fill="var(--ac)"/></g>`;
     y += 26;
   }
   const models = a.models.slice(0, 3).map((m) => `${m.name} ${durationShort(m.total_seconds)}`).join(' · ');
@@ -400,8 +405,8 @@ export function wrappedCard(stats: Stats, year: number, o: CardOptions): string 
   const body =
     `<text x="${pad}" y="38" class="ti" style="font-size:17px">${esc(clip(title, 46))}</text>` +
     `<text x="${w - pad}" y="38" class="sub" text-anchor="end">Waqt Wrapped</text>` +
-    `<rect x="${pad}" y="50" width="32" height="3" rx="1.5" fill="var(--ac)"/>` +
-    `<text x="${pad}" y="132" style="font-size:52px;font-weight:700;fill:var(--ti);letter-spacing:-0.03em">${hours.toLocaleString('en-US')}<tspan style="font-size:22px;font-weight:600;fill:var(--mu)" dx="8">hrs</tspan></text>` +
+    `<rect x="${pad}" y="50" width="32" height="3" fill="var(--ac)"/>` +
+    `<text x="${pad}" y="132" style="font-size:56px;font-weight:300;fill:var(--ti);letter-spacing:-0.05em">${hours.toLocaleString('en-US')}<tspan style="font-family:${MONO};font-size:13px;font-weight:500;fill:var(--ac);letter-spacing:.14em" dx="10">HRS</tspan></text>` +
     `<text x="${pad}" y="160" class="nm">of coding on ${stats.days_minus_holidays} day${stats.days_minus_holidays === 1 ? '' : 's'}</text>` +
     `<text x="${pad}" y="180" class="val">${esc(persona)}busiest on ${esc(stats.best_weekday || '—')}s</text>` +
     bars +
@@ -432,7 +437,7 @@ export function badge(label: string, value: string, color: string, flat: boolean
     `<title>${esc(label)}: ${esc(value)}</title>` +
     (flat ? '' : `<linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>`) +
     `<clipPath id="r"><rect width="${w}" height="20" rx="${r}" fill="#fff"/></clipPath>` +
-    `<g clip-path="url(#r)"><rect width="${lw}" height="20" fill="#555"/><rect x="${lw}" width="${vw}" height="20" fill="${color}"/>` +
+    `<g clip-path="url(#r)"><rect width="${lw}" height="20" fill="#2a2020"/><rect x="${lw}" width="${vw}" height="20" fill="${color}"/>` +
     (flat ? '' : `<rect width="${w}" height="20" fill="url(#s)"/>`) +
     `</g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">` +
     `<text x="${lw / 2}" y="15" fill="#010101" fill-opacity=".3">${esc(label)}</text><text x="${lw / 2}" y="14">${esc(label)}</text>` +

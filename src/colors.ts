@@ -83,19 +83,21 @@ const LANGUAGE_COLORS: Record<string, string> = {
   other: '#8b949e',
 };
 
+// Crimson first, then warm and muted hues that stay apart on the dark ground.
+// Keep in step with public/shared.js.
 export const PALETTE = [
-  '#8b5cf6',
-  '#06b6d4',
-  '#f59e0b',
-  '#ef4444',
-  '#10b981',
-  '#ec4899',
-  '#3b82f6',
-  '#84cc16',
-  '#f97316',
-  '#14b8a6',
-  '#a855f7',
-  '#eab308',
+  '#e5484d',
+  '#f5a524',
+  '#ffb4a9',
+  '#4cb6a7',
+  '#8fa8d6',
+  '#b3332c',
+  '#c9b8a8',
+  '#ff7a59',
+  '#8ab17d',
+  '#d4a5c9',
+  '#a0625a',
+  '#e9c46a',
 ];
 
 function hash(s: string): number {

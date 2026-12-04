@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Waqt · Dashboard</title>
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e0c0c">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <!-- Login -->
-  <main id="login" class="login hidden">
+  <main id="login" class="login wall big hidden">
     <div class="panel">
       <span class="logo" id="login-logo"></span>
-      <h1>Sign in to your dashboard</h1>
+      <div class="eyebrow" style="margin-top:28px;color:#ffb4a9">Your coding time</div>
+      <h1 style="margin-top:8px">Sign in to your dashboard</h1>
       <p class="muted" style="margin:0" id="login-hint">Use the API key you set as the <code>API_KEY</code> secret when you deployed.</p>
       <form id="login-form">
         <input id="login-key" type="password" placeholder="xxxxxxxx-xxxx-4xxx-xxxx-xxxxxxxxxxxx" autocomplete="current-password" required>
@@ -88,7 +93,7 @@
         <div class="panel section">
           <div class="panel-head"><h2>Lines changed</h2><span class="muted" id="ai-split-text"></span></div>
           <div class="split" id="ai-split"></div>
-          <div class="legend" style="justify-content:flex-start;gap:16px;margin-top:10px"><span><i style="background:var(--accent)"></i> AI</span><span><i style="background:#22c55e"></i> You</span></div>
+          <div class="legend" style="justify-content:flex-start;gap:16px;margin-top:10px"><span><i style="background:var(--accent)"></i> AI</span><span><i style="background:var(--you)"></i> You</span></div>
         </div>
         <div class="grid two section">
           <div class="panel"><div class="panel-head"><h2>AI agent time per day</h2></div><div id="ai-daily"></div></div>
@@ -455,6 +460,11 @@
           <div class="row" style="margin-top:10px"><button class="btn" id="sessions-end" type="button">Sign out other browsers</button></div>
         </div>
       </section>
+
+      <footer class="signoff" aria-hidden="true">
+        <div class="word">waqt</div>
+        <div class="meta">Self-hosted coding time<br>on your own Cloudflare</div>
+      </footer>
     </main>
   </div>
 

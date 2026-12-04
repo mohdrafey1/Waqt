@@ -171,7 +171,7 @@ async function loadAi() {
     (a.cost ? tile('API cost estimate', usd(a.cost.total), a.cost.unpriced_tokens ? `${compact(a.cost.unpriced_tokens)} tokens not priced` : 'at list prices') : '');
   drawCost(a);
   $('#ai-split').innerHTML = lines
-    ? `<div style="width:${(a.ai_lines / lines) * 100}%;background:var(--accent)"></div><div style="width:${(a.human_lines / lines) * 100}%;background:#22c55e"></div>`
+    ? `<div style="width:${(a.ai_lines / lines) * 100}%;background:var(--accent)"></div><div style="width:${(a.human_lines / lines) * 100}%;background:var(--you)"></div>`
     : '';
   $('#ai-split-text').textContent = lines ? `${a.ai_lines.toLocaleString()} by AI · ${a.human_lines.toLocaleString()} by you` : 'No line data in this range';
   if (st.start !== st.end) dailyBars($('#ai-daily'), a.days, st.start, st.end);

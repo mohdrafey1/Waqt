@@ -140,7 +140,7 @@ Turn on **Public profile** in Settings (it's on by default), then use the **Shar
 | `layout` | `list`, `compact` | `list` |
 | `count` | 1–12 items | `6` |
 | `hide` | comma-separated names, e.g. `json,markdown` | |
-| `accent` | hex color without `#`, e.g. `22c55e` | `8b5cf6` |
+| `accent` | hex color without `#`, e.g. `22c55e` | `e5484d` |
 | `title` | custom title | |
 | `width` | 300–600 | per card |
 | `hide_border` | `true` | |

@@ -85,7 +85,7 @@ async function badgeData(c: C) {
   const defaultLabel = range === 'all_time' ? 'coding time' : `coding · ${(RANGES[range] || range).toLowerCase()}`;
   const label = (c.req.query('label') || defaultLabel).slice(0, 40);
   const value = !s.public_enabled ? 'private' : st ? durationText(st.total_seconds) : 'unknown range';
-  const color = /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c.req.query('color') || '') ? '#' + c.req.query('color') : '#8b5cf6';
+  const color = /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c.req.query('color') || '') ? '#' + c.req.query('color') : '#b3332c';
   return { label, value, color };
 }
 

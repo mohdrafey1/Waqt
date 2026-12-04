@@ -11,7 +11,7 @@ let range = ['last_7_days', 'last_30_days', 'last_year', 'all_time'].includes(q.
 if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
 if (embed) {
   document.body.classList.add('embed');
-  document.querySelector('footer').style.marginTop = '14px';
+  document.querySelector('footer.plain').style.marginTop = '14px';
 }
 document.querySelectorAll('[data-s]').forEach((el) => el.classList.toggle('hidden', !sections.has(el.dataset.s)));
 
@@ -32,7 +32,7 @@ async function load() {
     const [st, year] = await Promise.all([get(range), range === 'last_year' ? null : get('last_year')]);
     const y = year || st;
     const named = st.display_name && st.display_name !== st.username;
-    $('#name').textContent = named ? `${st.display_name}'s coding activity` : 'Coding activity';
+    $('#name').innerHTML = named ? `<b>${esc(st.display_name)}</b>'s coding activity` : 'Coding activity';
     document.title = `${$('#name').textContent} · Waqt`;
     $('#sub').textContent = `${fmt(st.total_seconds)} in ${st.human_readable_range.toLowerCase()}`;
     const streak = y.streak || { current: 0, longest: 0 };
@@ -52,7 +52,7 @@ async function load() {
     $('#ai').innerHTML = lines || a.seconds
       ? `<dl class="kv" style="margin-bottom:12px"><dt>Lines written by AI</dt><dd>${lines ? Math.round(a.ai_percent_of_lines) + '%' : '—'}</dd>
          <dt>Sessions</dt><dd>${esc(compact(a.sessions))}</dd><dt>Tokens</dt><dd>${esc(compact(a.input_tokens + a.output_tokens))}</dd></dl>
-         <div class="split">${lines ? `<div style="width:${(a.ai_lines / lines) * 100}%;background:var(--accent)"></div><div style="width:${(a.human_lines / lines) * 100}%;background:#22c55e"></div>` : ''}</div>
+         <div class="split">${lines ? `<div style="width:${(a.ai_lines / lines) * 100}%;background:var(--accent)"></div><div style="width:${(a.human_lines / lines) * 100}%;background:var(--you)"></div>` : ''}</div>
          <div id="ai-models" style="margin-top:14px"></div>`
       : '<div class="empty">No AI activity in this range</div>';
     if ($('#ai-models')) barList($('#ai-models'), a.models.map((m) => ({ name: m.name, total_seconds: m.total_seconds })), 'models', { limit: 4 });

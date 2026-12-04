@@ -10,7 +10,8 @@ export const LANGUAGE_COLORS = {
   scala: '#c22d40', haskell: '#5e5086', elixir: '#6e4a7e', zig: '#ec915c', graphql: '#e10098',
   prisma: '#0c344b', solidity: '#AA6746', 'jupyter notebook': '#DA5B0B', text: '#9198a1', other: '#8b949e',
 };
-export const PALETTE = ['#8b5cf6', '#06b6d4', '#f59e0b', '#ef4444', '#10b981', '#ec4899', '#3b82f6', '#84cc16', '#f97316', '#14b8a6', '#a855f7', '#eab308'];
+// Crimson first, then warm and muted hues that stay apart from each other on the dark ground.
+export const PALETTE = ['#e5484d', '#f5a524', '#ffb4a9', '#4cb6a7', '#8fa8d6', '#b3332c', '#c9b8a8', '#ff7a59', '#8ab17d', '#d4a5c9', '#a0625a', '#e9c46a'];
 
 function hash(s) {
   let h = 0;
@@ -224,4 +225,4 @@ export async function copy(text) {
   }
 }
 
-export const LOGO = `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><circle cx="16" cy="16" r="9" stroke="#fff" stroke-width="2.4"/><path d="M16 10.5V16l3.8 2.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+export const LOGO = `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#b3332c"/><path d="M0 16h32M16 0v32" stroke="#7a1d18" stroke-width="1"/><circle cx="16" cy="16" r="9" fill="#b3332c" stroke="#fff4f1" stroke-width="2.4"/><path d="M16 10.5V16l3.8 2.6" stroke="#fff4f1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
